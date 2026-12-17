@@ -170,6 +170,44 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         marshaller?: scalar|Param|null, // The marshaller service to use for this pool. // Resolved at compile time
  *     }>,
  * }
+ * @psalm-type WorkflowConfig = bool|array{
+ *     enabled?: bool|Param, // Resolved at compile time // Default: true
+ *     workflows?: array<array{ // Default: []
+ *         audit_trail?: bool|array{
+ *             enabled?: bool|Param, // Resolved at compile time // Default: false
+ *         },
+ *         type?: "workflow"|"state_machine"|Param, // Resolved at compile time // Default: "state_machine"
+ *         marking_store?: array{
+ *             type?: "method"|Param, // Resolved at compile time
+ *             property?: scalar|Param|null,
+ *             service?: scalar|Param|null, // Resolved at compile time
+ *         },
+ *         supports?: Param|string|list<scalar|Param|null>,
+ *         definition_validators?: list<scalar|Param|null>,
+ *         support_strategy?: scalar|Param|null, // Resolved at compile time
+ *         initial_marking?: \BackedEnum|Param|string|list<scalar|Param|null>,
+ *         events_to_dispatch?: null|list<string|Param>,
+ *         places?: Param|string|list<Param|string|array{ // Default: []
+ *             name?: scalar|Param|null, // Resolved at compile time
+ *             metadata?: array<mixed>,
+ *         }>,
+ *         transitions?: list<array{ // Default: []
+ *             name?: string|Param, // Resolved at compile time
+ *             guard?: string|Param, // An expression to block the transition. // Resolved at compile time
+ *             from?: \BackedEnum|Param|string|list<Param|string|array{ // Default: []
+ *                 place?: string|Param,
+ *                 weight?: int|Param, // Default: 1
+ *             }>,
+ *             to?: \BackedEnum|Param|string|list<Param|string|array{ // Default: []
+ *                 place?: string|Param,
+ *                 weight?: int|Param, // Default: 1
+ *             }>,
+ *             weight?: int|Param, // Default: 1
+ *             metadata?: array<mixed>,
+ *         }>,
+ *         metadata?: array<mixed>,
+ *     }>,
+ * }
  * @psalm-type FrameworkConfig = array{
  *     secret?: scalar|Param|null, // A secret that must not change. The options that sign data default to it and take a list of secrets to rotate theirs.
  *     http_method_override?: bool|Param, // Set true to enable support for the '_method' request parameter to determine the intended HTTP method on POST requests. // Resolved at compile time // Default: false
@@ -242,7 +280,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         dsn?: scalar|Param|null, // Resolved at compile time // Default: "file:%kernel.cache_dir%/profiler"
  *         collect_serializer_data?: true|Param, // Deprecated: Setting the "framework.profiler.collect_serializer_data.collect_serializer_data" configuration option is deprecated. It will be removed in version 9.0. // Default: true
  *     },
- *     workflows?: mixed,
+ *     workflows?: WorkflowConfig,
  *     router?: RouterConfig,
  *     assets?: mixed,
  *     asset_mapper?: mixed,
@@ -317,6 +355,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     services?: ServicesConfig,
  *     router?: RouterConfig,
  *     cache?: CacheConfig,
+ *     workflow?: WorkflowConfig,
  *     framework?: FrameworkConfig,
  *     "when@dev"?: array{
  *         imports?: ImportsConfig,
@@ -324,6 +363,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         services?: ServicesConfig,
  *         router?: RouterConfig,
  *         cache?: CacheConfig,
+ *         workflow?: WorkflowConfig,
  *         framework?: FrameworkConfig,
  *     },
  *     "when@prod"?: array{
@@ -332,6 +372,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         services?: ServicesConfig,
  *         router?: RouterConfig,
  *         cache?: CacheConfig,
+ *         workflow?: WorkflowConfig,
  *         framework?: FrameworkConfig,
  *     },
  *     "when@test"?: array{
@@ -340,6 +381,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         services?: ServicesConfig,
  *         router?: RouterConfig,
  *         cache?: CacheConfig,
+ *         workflow?: WorkflowConfig,
  *         framework?: FrameworkConfig,
  *     },
  *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias
