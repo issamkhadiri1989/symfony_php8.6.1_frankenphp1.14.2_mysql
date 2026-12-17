@@ -9,7 +9,7 @@ services:
             - "80:80"
             - "443:443"
         networks:
-            - internal_network
+            - franken_php_internal_network
 
     database:
         image: mysql:8.4
@@ -22,7 +22,7 @@ services:
         volumes:
             - mysql_user:/var/lib/mysql:delegated
         networks:
-            - internal_network
+            - franken_php_internal_network
 
 
     phpmyadmin:
@@ -34,11 +34,11 @@ services:
         depends_on:
             - database
         networks:
-            - internal_network
+            - franken_php_internal_network
 
 volumes:
     mysql_user:
 
 networks:
-    internal_network:
-        name: internal_network
+    franken_php_internal_network:
+        name: franken_php_internal_network
